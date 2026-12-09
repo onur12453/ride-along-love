@@ -22,8 +22,9 @@ export type Database = {
           entity_id: string
           entity_type: string
           id: number
-          metadata: Json
+          metadata: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -31,7 +32,7 @@ export type Database = {
           entity_id: string
           entity_type: string
           id?: never
-          metadata?: Json
+          metadata?: NonNullable<Json>
         }
         Update: {
           action?: string
@@ -40,7 +41,7 @@ export type Database = {
           entity_id?: string
           entity_type?: string
           id?: never
-          metadata?: Json
+          metadata?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -64,6 +65,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           created_at?: string
@@ -110,6 +112,7 @@ export type Database = {
           document_id: string
           id: number
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -157,6 +160,7 @@ export type Database = {
           username: string
           volunteer_status: Database["public"]["Enums"]["review_status"]
         }
+        ComputedFields: never
         Insert: {
           accessibility_needs?: string | null
           avatar_path?: string | null
@@ -201,6 +205,7 @@ export type Database = {
           special_needs: string | null
           to_address: string
         }
+        ComputedFields: never
         Insert: {
           from_address: string
           note?: string | null
@@ -246,6 +251,7 @@ export type Database = {
           volunteer_ok: boolean
           wheelchair: boolean
         }
+        ComputedFields: never
         Insert: {
           companion?: boolean
           created_at?: string
@@ -310,6 +316,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -341,6 +348,7 @@ export type Database = {
           updated_at: string
           volunteer_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_at?: string | null
           created_at?: string
@@ -398,6 +406,7 @@ export type Database = {
           id: string
           volunteer_id: string
         }
+        ComputedFields: never
         Insert: {
           city: string
           created_at?: string
@@ -456,7 +465,7 @@ export type Database = {
         Returns: boolean
       }
       list_open_rides: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           companion: boolean
           created_at: string
