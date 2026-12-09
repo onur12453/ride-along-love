@@ -145,6 +145,7 @@ export type Database = {
       profiles: {
         Row: {
           accessibility_needs: string | null
+          available_days: string[]
           avatar_path: string | null
           average_rating: number
           city: string | null
@@ -159,10 +160,12 @@ export type Database = {
           updated_at: string
           username: string
           volunteer_status: Database["public"]["Enums"]["review_status"]
+          wheelchair_vehicle: boolean
         }
         ComputedFields: never
         Insert: {
           accessibility_needs?: string | null
+          available_days?: string[]
           avatar_path?: string | null
           average_rating?: number
           city?: string | null
@@ -177,9 +180,11 @@ export type Database = {
           updated_at?: string
           username: string
           volunteer_status?: Database["public"]["Enums"]["review_status"]
+          wheelchair_vehicle?: boolean
         }
         Update: {
           accessibility_needs?: string | null
+          available_days?: string[]
           avatar_path?: string | null
           average_rating?: number
           city?: string | null
@@ -194,6 +199,7 @@ export type Database = {
           updated_at?: string
           username?: string
           volunteer_status?: Database["public"]["Enums"]["review_status"]
+          wheelchair_vehicle?: boolean
         }
         Relationships: []
       }
@@ -236,6 +242,7 @@ export type Database = {
           created_at: string
           from_city: string
           from_district: string
+          help_type: string
           id: string
           passenger_completed: boolean
           passenger_id: string
@@ -257,6 +264,7 @@ export type Database = {
           created_at?: string
           from_city: string
           from_district: string
+          help_type?: string
           id?: string
           passenger_completed?: boolean
           passenger_id: string
@@ -277,6 +285,7 @@ export type Database = {
           created_at?: string
           from_city?: string
           from_district?: string
+          help_type?: string
           id?: string
           passenger_completed?: boolean
           passenger_id?: string
@@ -440,6 +449,24 @@ export type Database = {
       cancel_ride: { Args: { p_request_id: string }; Returns: undefined }
       complete_ride: { Args: { p_request_id: string }; Returns: undefined }
       confirm_ride: { Args: { p_request_id: string }; Returns: undefined }
+      create_help_request: {
+        Args: {
+          p_companion: boolean
+          p_from_address: string
+          p_from_city: string
+          p_from_district: string
+          p_help_type: string
+          p_note: string
+          p_ride_date: string
+          p_ride_time: string
+          p_special_needs: string
+          p_to_address: string
+          p_to_city: string
+          p_to_district: string
+          p_wheelchair: boolean
+        }
+        Returns: string
+      }
       create_ride_request: {
         Args: {
           p_companion: boolean
@@ -512,6 +539,10 @@ export type Database = {
           p_has_vehicle: boolean
           p_phone: string
         }
+        Returns: undefined
+      }
+      update_volunteer_preferences: {
+        Args: { p_days: string[]; p_wheelchair_vehicle: boolean }
         Returns: undefined
       }
     }

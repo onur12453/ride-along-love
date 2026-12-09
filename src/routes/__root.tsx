@@ -13,6 +13,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Shell } from "@/components/Layout";
 import { Toaster } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { clearAccount, refreshAccount, markRecovery } from "@/lib/store";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -48,10 +50,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          Sayfa yüklenemedi
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Bir sorun oluştu. Yeniden deneyebilir veya ana sayfaya dönebilirsiniz.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -61,7 +63,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            Yeniden dene
           </button>
           <a
             href="/"
@@ -80,8 +82,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Engelsiz Yol — Ücretsiz Erişilebilir Ulaşım" },
-      { name: "description", content: "Engelli bireyleri gönüllü sürücülerle ücretsiz buluşturan erişilebilir ulaşım platformu." },
+      { title: "IŞIK YOLDAŞIM — Ücretsiz Günlük Yaşam Desteği" },
+      { name: "description", content: "Görme engelli bireyleri günlük yaşam desteği için gönüllülerle buluşturan Türkçe platform." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -118,6 +120,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED", "PASSWORD_RECOVERY"].includes(event)) return;
+      if (event === "PASSWORD_RECOVERY") markRecovery();
+      if (event === "SIGNED_OUT") { clearAccount(); queryClient.clear(); }
+      else queueMicrotask(() => { void refreshAccount(); });
+      void router.invalidate();
+    });
+    void refreshAccount();
+    return () => subscription.unsubscribe();
+  }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>

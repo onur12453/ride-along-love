@@ -12,3 +12,9 @@
 - [ ] Integrate encrypted messages, start/end records, consent retention and deletion controls.
 - [ ] Extend existing administrator views for new modules.
 - [ ] Test permission/threshold rules and real signed-in end-to-end flows on desktop and mobile.
+## IŞIK YOLDAŞIM — aşama 1
+- [ ] Gerçek giriş/kayıt, e-posta doğrulaması ve şifre sıfırlamayı bağla.
+- [ ] Mevcut talep, takip, gönüllü ve yönetici işlemlerini gerçek korumalı kayıtlara bağla; demo rol değiştirmeyi kaldır.
+- [ ] sozkesenonurgabriel@gmail.com adresinin doğrulanmış hesabını tek yönetici olarak güvenli biçimde kur.
+- [ ] Gizlilik, rol ve kayıt akışlarını test et.
+- [ ] Sonraki aşama: ses, yapay zekâ, dernek, resmî istatistikler, kapsamlı görsel dönüşüm ve veri silme.
