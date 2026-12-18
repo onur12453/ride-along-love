@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { HeartHandshake, ShieldCheck, Check } from "lucide-react";
 import { PageHeader, RoleGate } from "@/components/Layout";
-import { useStore, setState, DAYS, DISTRICTS, STATUS_LABEL, maskAddress, type RideRequest } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
+import { useStore, refreshAccount, safeError, rideAction, DAYS, DISTRICTS, STATUS_LABEL, maskAddress, type RideRequest } from "@/lib/store";
 
 export const Route = createFileRoute("/gonullu")({
   head: () => ({
@@ -49,16 +50,29 @@ function Panel() {
   const meId = useStore((s) => s.meVolunteerId);
   const me = useStore((s) => s.volunteers.find((v) => v.id === s.meVolunteerId));
   const requests = useStore((s) => s.requests);
-  const updMe = (p: Partial<typeof me>) => setState((s) => ({ volunteers: s.volunteers.map((v) => (v.id === meId ? { ...v, ...p } : v)) }));
-  const toggle = (arr: string[], x: string) => (arr.includes(x) ? arr.filter((a) => a !== x) : [...arr, x]);
-  const updReq = (id: string, fn: (r: RideRequest) => RideRequest) => setState((s) => ({ requests: s.requests.map((r) => (r.id === id ? fn(r) : r)) }));
+  const updMe = async (p: {days?:string[];regions?:string[];wheelchairCar?:boolean}) => {
+    if (!me) return;
+    try {
+      if (p.regions) {
+        const additions = p.regions.filter(d=>!me.regions.includes(d));
+        const removals = me.regions.filter(d=>!p.regions?.includes(d));
+        for(const district of additions){const r=await supabase.from("volunteer_service_areas").insert({volunteer_id:meId,city:"İstanbul",district});if(r.error)throw r.error;}
+        for(const district of removals){const r=await supabase.from("volunteer_service_areas").delete().eq("volunteer_id",meId).eq("district",district);if(r.error)throw r.error;}
+      } else {const r=await supabase.rpc("update_volunteer_preferences",{p_days:p.days??me.days,p_wheelchair_vehicle:p.wheelchairCar??me.wheelchairCar});if(r.error)throw r.error;}
+      await refreshAccount();
+    } catch(e){toast.error(safeError(e));}
+  };
+  const toggle = (arr: string[], x: string) => arr.includes(x) ? arr.filter(a=>a!==x) : [...arr,x];
+  const act = async (action:"accept_ride"|"confirm_ride"|"complete_ride",id:string) => {
+    try {await rideAction(action,id);toast.success("İşleminiz kaydedildi.");}catch(e){toast.error(e instanceof Error?e.message:"İşlem tamamlanamadı.");}
+  };
 
   if (!me) return <p className="mx-auto max-w-7xl px-4 py-10">Gönüllü profili bulunamadı.</p>;
 
   const open = requests.filter((r) => r.status === "olusturuldu").sort((a, b) => Number(me.regions.includes(b.fromDistrict)) - Number(me.regions.includes(a.fromDistrict)));
   const mine = requests.filter((r) => r.volunteerId === meId && r.status !== "tamamlandi");
   const done = requests.filter((r) => r.volunteerId === meId && r.status === "tamamlandi");
-  const verified = me.idChecked && me.licenseChecked && me.recordChecked;
+  const verified = me.status === "onayli" && me.trainingPassed && me.idChecked;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 grid gap-8">
@@ -66,6 +80,7 @@ function Panel() {
         ⚠️ Gönüllüler, engelli bireylerden hiçbir şekilde ücret, bahşiş veya hediye talep edemez. Bu kural ihlali hesabın kapatılmasına yol açar.
       </div>
 
+      {!verified && <p role="status" className="card p-5">Başvuru, kimlik ve eğitim onayınız tamamlanmadan açık talepleri göremez veya üstlenemezsiniz. Eğitim ve belge süreci sonraki aşamadadır.</p>}
       <section className="grid lg:grid-cols-3 gap-6">
         <div className="card p-6">
           <h2 className="text-xl font-bold flex items-center gap-2"><ShieldCheck className="text-success" aria-hidden />Doğrulama durumu</h2>
@@ -99,7 +114,7 @@ function Panel() {
             return (
               <RideCard key={r.id} r={r}>
                 {me.regions.includes(r.fromDistrict) && <span className="text-success font-bold">📍 Bölgenizde</span>}
-                <Button variant="legacy" size="legacy" disabled={blocked} className="btn btn-accent mt-2" onClick={() => { updReq(r.id, (x) => ({ ...x, status: "gonullu_bulundu", volunteerId: meId })); toast.success("Talebi üstlendiniz. Yolcunun onayı bekleniyor."); }}>
+                <Button variant="legacy" size="legacy" disabled={blocked} className="btn btn-accent mt-2" onClick={() => act("accept_ride", r.id)}>
                   Bu talebi üstlen
                 </Button>
                 {r.wheelchair && !me.wheelchairCar && <p className="text-sm text-destructive">Bu yolculuk tekerlekli sandalye uyumlu araç gerektirir.</p>}
@@ -115,10 +130,10 @@ function Panel() {
           {mine.map((r) => (
             <RideCard key={r.id} r={r}>
               <p className="text-sm">Karşılıklı onay — Yolcu: {r.passengerOk ? "✔" : "bekleniyor"} · Siz: {r.volunteerOk ? "✔" : "bekleniyor"}</p>
-              {!r.volunteerOk && <Button variant="legacy" size="legacy" className="btn btn-primary" onClick={() => updReq(r.id, (x) => ({ ...x, volunteerOk: true, status: x.passengerOk ? "onaylandi" : x.status }))}>Yolculuğu onayla</Button>}
-              {r.volunteerOk && !r.passengerOk && <Button variant="legacy" size="legacy" className="btn btn-outline" onClick={() => { updReq(r.id, (x) => ({ ...x, passengerOk: true, status: "onaylandi" })); toast("Demo: yolcu onayı simüle edildi."); }}>Demo: yolcu onayını simüle et</Button>}
-              {r.status === "onaylandi" && <Button variant="legacy" size="legacy" className="btn btn-accent" onClick={() => { updReq(r.id, (x) => ({ ...x, status: "tamamlandi" })); toast.success("Yolculuk tamamlandı. Teşekkürler! 💚"); }}>Tamamlandı olarak işaretle</Button>}
-              <Button variant="legacy" size="legacy" className="btn text-destructive" onClick={() => updReq(r.id, (x) => ({ ...x, status: "olusturuldu", volunteerId: undefined, volunteerOk: false, passengerOk: false }))}>Bırak</Button>
+              {!r.volunteerOk && <Button variant="legacy" size="legacy" className="btn btn-primary" onClick={() => act("confirm_ride", r.id)}>Yolculuğu onayla</Button>}
+
+              {r.status === "onaylandi" && <Button variant="legacy" size="legacy" className="btn btn-accent" onClick={() => act("complete_ride", r.id)}>Tamamlandı olarak işaretle</Button>}
+
             </RideCard>
           ))}
         </div>

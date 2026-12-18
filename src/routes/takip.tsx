@@ -3,8 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Check, MapPin, Flag, Car, Users, Accessibility } from "lucide-react";
-import { PageHeader } from "@/components/Layout";
-import { useStore, setState, STATUS_LABEL, STATUS_ORDER, maskAddress, type RideRequest } from "@/lib/store";
+import { PageHeader, RoleGate } from "@/components/Layout";
+import { useStore, rideAction, STATUS_LABEL, STATUS_ORDER, maskAddress, type RideRequest } from "@/lib/store";
 
 export const Route = createFileRoute("/takip")({
   validateSearch: z.object({ id: z.string().optional() }),
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/takip")({
       { property: "og:description", content: "Talep, eşleşme, onay ve tamamlanma durumları." },
     ],
   }),
-  component: Takip,
+  component: () => <RoleGate need="yolcu"><Takip /></RoleGate>,
 });
 
 export function DemoMap({ r }: { r: RideRequest }) {
@@ -73,15 +73,11 @@ function Takip() {
     );
   }
   const vol = volunteers.find((v) => v.id === r.volunteerId);
-  const confirmPassenger = () => {
-    setState((s) => ({ requests: s.requests.map((x) => {
-      if (x.id !== r.id) return x;
-      const n = { ...x, passengerOk: true };
-      if (n.volunteerOk) n.status = "onaylandi";
-      return n;
-    }) }));
-    toast.success("Onayınız kaydedildi.");
+  const act = async (action: "confirm_ride" | "complete_ride" | "cancel_ride") => {
+    try { await rideAction(action, r.id); toast.success("İşleminiz kaydedildi."); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "İşlem tamamlanamadı."); }
   };
+  const confirmPassenger = () => act("confirm_ride");
 
   return (
     <>
@@ -92,11 +88,14 @@ function Takip() {
             {mine.map((m) => <Link key={m.id} to="/takip" search={{ id: m.id }} className={`btn !min-h-10 !py-2 ${m.id === r.id ? "btn-primary" : "btn-outline"}`}>{m.id}</Link>)}
           </div>
         )}
-        <Steps status={r.status} />
+        {r.status === "iptal_edildi" ? <p role="status">Talep iptal edildi.</p> : <Steps status={r.status} />}
         <div className="grid lg:grid-cols-[3fr_2fr] gap-6">
           <DemoMap r={r} />
           <div className="card p-6 grid gap-3 content-start">
-            <h2 className="text-2xl font-bold">Yolculuk bilgileri</h2>
+            <h2 className="text-2xl font-bold">Yardım bilgileri</h2>
+            {r.status === "onaylandi" && !r.passengerCompleted && <Button onClick={() => act("complete_ride")}>Yardımı tamamladım</Button>}
+            {r.passengerCompleted && r.status !== "tamamlandi" && <p>Gönüllünün tamamlanma onayı bekleniyor.</p>}
+            {r.status !== "tamamlandi" && r.status !== "iptal_edildi" && <Button variant="outline" onClick={() => act("cancel_ride")}>Talebimi iptal et</Button>}
             <p><b>Başlangıç:</b> {maskAddress(r, "from")}</p>
             <p><b>Varış:</b> {maskAddress(r, "to")}</p>
             <p><b>Tarih:</b> {r.date} · {r.time}</p>
@@ -105,7 +104,7 @@ function Takip() {
               {r.companion && <span className="rounded-full bg-sky px-3 py-1 font-semibold inline-flex items-center gap-1"><Users className="size-4" aria-hidden />Refakatçili</span>}
               {r.special && <span className="rounded-full bg-sky px-3 py-1 font-semibold">{r.special}</span>}
             </p>
-            <p className="flex items-center gap-2"><Car aria-hidden /><b>Gönüllü:</b> {vol ? `${vol.name} ✔ doğrulanmış` : "Aranıyor…"}</p>
+            <p className="flex items-center gap-2"><Car aria-hidden /><b>Gönüllü:</b> {vol ? vol.name : r.volunteerId ? "Gönüllü eşleşti" : "Aranıyor…"}</p>
             <p className="font-bold text-success">Ücret: 0 ₺ (ücretsiz)</p>
             {r.status === "gonullu_bulundu" && (
               <div className="rounded-2xl bg-secondary p-4">

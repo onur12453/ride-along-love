@@ -4,7 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ShieldCheck } from "lucide-react";
 import { PageHeader, RoleGate } from "@/components/Layout";
-import { useStore, setState, STATUS_LABEL, type Volunteer, type Complaint } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
+import { useStore, refreshAccount, safeError, rideAction, STATUS_LABEL, type Volunteer, type Complaint } from "@/lib/store";
 
 export const Route = createFileRoute("/yonetici")({
   head: () => ({
@@ -32,8 +33,17 @@ function Admin() {
   const requests = useStore((s) => s.requests);
   const volunteers = useStore((s) => s.volunteers);
   const complaints = useStore((s) => s.complaints);
-  const updV = (id: string, p: Partial<Volunteer>) => setState((s) => ({ volunteers: s.volunteers.map((v) => (v.id === id ? { ...v, ...p } : v)) }));
-  const updC = (id: string, p: Partial<Complaint>) => setState((s) => ({ complaints: s.complaints.map((c) => (c.id === id ? { ...c, ...p } : c)) }));
+  const updV = async (id:string, p:Partial<Volunteer>) => {
+    if(!p.status)return;
+    const {error}=await supabase.rpc("set_volunteer_status",{p_volunteer_id:id,p_status:p.status==="onayli"?"onaylandi":p.status});
+    if(error){toast.error(safeError(error));return;}await refreshAccount();toast.success("Başvuru durumu kaydedildi.");
+  };
+  const updC = async (id:string,p:Partial<Complaint>) => {
+    if(!p.status)return;
+    const {error}=await supabase.rpc("set_complaint_status",{p_complaint_id:id,p_status:p.status});
+    if(error){toast.error(safeError(error));return;}await refreshAccount();
+  };
+  const cancel = async (id:string) => {try{await rideAction("cancel_ride",id);toast.success("Talep iptal edildi.");}catch(e){toast.error(e instanceof Error?e.message:"İşlem tamamlanamadı.");}};
   const vName = (id?: string) => volunteers.find((v) => v.id === id)?.name ?? "—";
 
   const stats = [
@@ -62,7 +72,7 @@ function Admin() {
                 <tr key={r.id} className="border-b last:border-0">
                   <td className="p-2 font-bold">{r.id}</td><td className="p-2">{r.passenger}</td><td className="p-2">{r.fromDistrict} → {r.toDistrict}</td>
                   <td className="p-2">{r.date} {r.time}</td><td className="p-2">{vName(r.volunteerId)}</td><td className="p-2">{STATUS_LABEL[r.status]}</td>
-                  <td className="p-2"><Button variant="legacy" size="legacy" className="text-destructive font-bold underline" onClick={() => { setState((s) => ({ requests: s.requests.filter((x) => x.id !== r.id) })); toast("Talep kaldırıldı."); }}>Kaldır</Button></td>
+                  <td className="p-2"><Button variant="legacy" size="legacy" className="text-destructive font-bold underline" onClick={() => cancel(r.id)} disabled={r.status === "tamamlandi" || r.status === "iptal_edildi"}>İptal et</Button></td>
                 </tr>
               ))}
             </tbody>
@@ -76,10 +86,10 @@ function Admin() {
                 <p>Durum: <b>{{ beklemede: "Beklemede", onayli: "Onaylı", reddedildi: "Reddedildi" }[v.status]}</b></p>
                 <p className="text-sm text-muted-foreground">Bölgeler: {v.regions.join(", ") || "—"} · Araç: {v.wheelchairCar ? "Tekerlekli sandalye uyumlu" : "Standart"}</p>
                 {([["idChecked", "Kimlik"], ["licenseChecked", "Ehliyet/ruhsat"], ["recordChecked", "Adli sicil"]] as const).map(([k, l]) => (
-                  <label key={k} className="flex items-center gap-2"><input type="checkbox" className="size-5 accent-primary" checked={v[k]} onChange={(e) => updV(v.id, { [k]: e.target.checked })} />{l} doğrulandı</label>
+                  <label key={k} className="flex items-center gap-2"><input type="checkbox" className="size-5 accent-primary" checked={v[k]} disabled />{l} doğrulandı</label>
                 ))}
                 <div className="flex gap-2 mt-2">
-                  <Button variant="legacy" size="legacy" className="btn btn-accent flex-1 !min-h-10 !py-2" disabled={!(v.idChecked && v.licenseChecked && v.recordChecked)} onClick={() => { updV(v.id, { status: "onayli" }); toast.success("Gönüllü onaylandı."); }}>Onayla</Button>
+                  <Button variant="legacy" size="legacy" className="btn btn-accent flex-1 !min-h-10 !py-2" disabled={!(v.idChecked && v.trainingPassed)} onClick={() => updV(v.id, { status: "onayli" })}>Onayla</Button>
                   <Button variant="legacy" size="legacy" className="btn btn-danger flex-1 !min-h-10 !py-2" onClick={() => updV(v.id, { status: "reddedildi" })}>Reddet</Button>
                 </div>
               </article>
