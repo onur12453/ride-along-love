@@ -73,8 +73,8 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b">
         <div className="mx-auto max-w-7xl px-5 py-4 flex items-center gap-5">
-          <Link to="/" className="flex items-center gap-2.5 font-display font-semibold text-xl whitespace-nowrap" aria-label="IŞIK YOLDAŞIM ana sayfa">
-            <span className="grid place-items-center size-10 rounded-full bg-primary text-primary-foreground"><Accessibility aria-hidden /></span>IŞIK YOLDAŞIM<span className="text-primary hidden sm:inline" aria-hidden>✳</span>
+          <Link to="/" className="flex items-center gap-2.5 font-display font-semibold text-xl whitespace-nowrap" aria-label="Engelsiz Yol ana sayfa">
+            <span className="grid place-items-center size-10 rounded-full bg-primary text-primary-foreground"><Accessibility aria-hidden /></span>Engelsiz Yol<span className="text-primary hidden sm:inline" aria-hidden>✳</span>
           </Link>
           <nav aria-label="Ana menü" className="hidden xl:flex items-center gap-5 ml-auto">
             {NAV.filter((n) => ["/nasil-calisir", "/sss", "/takip", "/gonullu"].includes(n.to)).map((n) => <Link key={n.to} to={n.to} className="text-sm font-medium py-2 hover:underline underline-offset-4" activeProps={{ className: "underline" }}>{n.label}</Link>)}
@@ -112,11 +112,11 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>}
       <footer className="site-footer mt-0">
         <div className="mx-auto max-w-7xl px-6 py-12 grid md:grid-cols-[1.4fr_1fr_1fr] gap-8">
-          <div><Link to="/" className="flex items-center gap-2 font-semibold text-xl"><Accessibility className="text-foreground" aria-hidden />IŞIK YOLDAŞIM</Link><p className="text-sm text-muted-foreground mt-4 max-w-sm leading-relaxed">Birlikte daha özgür bir hayat. Ücretsiz erişilebilir ulaşım için toplumsal dayanışma.</p><p className="text-xs text-muted-foreground mt-4">Birlikte daha özgür, birlikte daha güvenli.</p></div>
+          <div><Link to="/" className="flex items-center gap-2 font-semibold text-xl"><Accessibility className="text-foreground" aria-hidden />Engelsiz Yol</Link><p className="text-sm text-muted-foreground mt-4 max-w-sm leading-relaxed">Birlikte daha özgür bir hayat. Ücretsiz erişilebilir ulaşım için toplumsal dayanışma.</p><p className="text-xs text-muted-foreground mt-4">Birlikte daha özgür, birlikte daha güvenli.</p></div>
           <div><p className="font-medium mb-4 text-sm">Birlikte yol alalım</p><div className="grid gap-3 text-sm text-muted-foreground"><Link to="/nasil-calisir">Nasıl çalışır?</Link><Link to="/gonullu">Gönüllü ol</Link><Link to="/sss">Sık sorulan sorular</Link><Link to="/geri-bildirim">İletişim ve geri bildirim</Link></div></div>
           <div><p className="font-medium mb-4 text-sm">Gizlilik ve güven</p><p className="text-sm text-muted-foreground leading-relaxed">Açık adres yalnızca karşılıklı onaydan sonra eşleşen kişiler arasında paylaşılır.</p></div>
         </div>
-        <div className="border-t max-w-7xl mx-auto px-6 py-5 text-xs text-muted-foreground">IŞIK YOLDAŞIM · Herkes için erişilebilir bir gelecek.</div>
+        <div className="border-t max-w-7xl mx-auto px-6 py-5 text-xs text-muted-foreground">Engelsiz Yol · Herkes için erişilebilir bir gelecek.</div>
       </footer>
       <nav aria-label="Alt menü" className="mobile-nav sm:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-4">
         {MOBILE.map(n => <Link key={n.to} to={n.to} className="flex flex-col items-center justify-center gap-1 text-[10px] text-muted-foreground" activeProps={{ className: "text-foreground bg-secondary/60" }} activeOptions={{ exact: true }}><n.icon className="size-5" aria-hidden />{n.label}</Link>)}
@@ -125,7 +125,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 export function PageHeader({ title, subtitle, icon }: { title: string; subtitle?: string; icon?: ReactNode }) {
-  return <section className="page-heading"><div className="mx-auto max-w-7xl px-5 py-10 md:py-12 fade-up"><p className="section-kicker mb-4">IŞIK YOLDAŞIM · Birlikte mümkün</p><div className="flex items-center gap-4">{icon && <span className="page-heading-icon shrink-0" aria-hidden>{icon}</span>}<h1 className="text-3xl md:text-4xl">{title}</h1></div>{subtitle && <p className="mt-4 text-base text-muted-foreground max-w-3xl leading-relaxed">{subtitle}</p>}</div></section>;
+  return <section className="page-heading"><div className="mx-auto max-w-7xl px-5 py-10 md:py-12 fade-up"><p className="section-kicker mb-4">Engelsiz Yol · Birlikte mümkün</p><div className="flex items-center gap-4">{icon && <span className="page-heading-icon shrink-0" aria-hidden>{icon}</span>}<h1 className="text-3xl md:text-4xl">{title}</h1></div>{subtitle && <p className="mt-4 text-base text-muted-foreground max-w-3xl leading-relaxed">{subtitle}</p>}</div></section>;
 }
 export function FreeBadge({ text = "Tüm yolculuklar tamamen ÜCRETSİZDİR." }: { text?: string }) {
   return <div role="note" className="rounded-lg border border-success/30 bg-accent/25 p-4 font-medium flex items-start gap-3"><HeartHandshake className="size-6 text-success shrink-0" aria-hidden /><span>{text}</span></div>;

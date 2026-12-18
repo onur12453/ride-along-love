@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "IŞIK YOLDAŞIM — Ücretsiz Günlük Yaşam Desteği" },
+      { title: "Engelsiz Yol — Ücretsiz Günlük Yaşam Desteği" },
       { name: "description", content: "Görme engelli bireyleri günlük yaşam desteği için gönüllülerle buluşturan Türkçe platform." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
