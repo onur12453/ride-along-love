@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { VoiceAssistant } from "@/components/VoiceAssistant";
 
 const NAV = [
   { to: "/", label: "Ana Sayfa" },
@@ -95,7 +96,8 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main id="icerik" className="flex-1">{children}</main>
+      <VoiceAssistant />
+      <main id="icerik" tabIndex={-1} className="flex-1">{children}</main>
       <Button ref={sosRef} variant="legacy" size="legacy" onClick={() => setSos(true)} className="fixed bottom-20 sm:bottom-5 right-4 z-40 btn btn-danger shadow-soft !px-4 text-sm" aria-label="Acil durum ve destek"><LifeBuoy className="size-5" aria-hidden /><span className="hidden sm:inline">Acil / Destek</span><span className="sm:hidden">Acil</span></Button>
       {sos && <div className="fixed inset-0 z-50 bg-foreground/50 grid place-items-center p-4" onClick={() => setSos(false)}>
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="sos-t" aria-describedby="sos-d" className="card p-6 max-w-md w-full fade-up" onClick={e => e.stopPropagation()}>

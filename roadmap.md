@@ -1,5 +1,10 @@
 # Engelsiz Yol integration
 
+## Bu aşama — düşük maliyetli sesli erişilebilirlik
+- [x] Otomatik Türkçe rehber, durdurma ve ekran okuyucuyla çakışmayı önleyen sessiz kullanım.
+- [x] Yalnızca izinli cihaz içi sesli komutlar; hassas işlemleri sesle çalıştırma.
+- [x] Komut kuralları, mikrofon koruması ve mobil/masaüstü tarayıcı davranışını kontrol et; ses motoru taklidiyle test edildi, gerçek cihaz sesi ve ekran okuyucular ayrıca doğrulanmalı.
+
 - [x] Apply the uploaded Duna warm visual system to all existing screens without changing operations or permissions.
 - [x] Verify redesigned pages, existing form flow and mobile navigation on desktop and mobile.
 - [x] Finish only outstanding redesign checks; do not repeat completed work or generate more images.
