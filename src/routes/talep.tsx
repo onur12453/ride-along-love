@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Accessibility } from "lucide-react";
 import { PageHeader, FreeBadge, RoleGate } from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
 import { DISTRICTS, HELP_TYPES, refreshAccount, safeError } from "@/lib/store";
+import { VOICE_ADDRESS_EVENT, type VoiceAddressDetail } from "@/lib/voice-commands";
 
 export const Route = createFileRoute("/talep")({
   head: () => ({
@@ -60,6 +61,18 @@ function Talep() {
   const [err, setErr] = useState<Record<string, string>>({});
   const up = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
+  useEffect(() => {
+    const writeAddress = (event: Event) => {
+      const detail = (event as CustomEvent<VoiceAddressDetail>).detail;
+      if (!detail || (detail.field !== "from" && detail.field !== "to") || typeof detail.value !== "string" || detail.value.length < 3 || detail.value.length > 150) return;
+      setF(current => detail.field === "from" ? { ...current, from: detail.value } : { ...current, to: detail.value });
+      setErr(current => ({ ...current, [detail.field]: "" }));
+      requestAnimationFrame(() => document.getElementById(detail.field)?.focus({ preventScroll: true }));
+    };
+    window.addEventListener(VOICE_ADDRESS_EVENT, writeAddress);
+    return () => window.removeEventListener(VOICE_ADDRESS_EVENT, writeAddress);
+  }, []);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const r = schema.safeParse(f);
@@ -85,7 +98,7 @@ function Talep() {
     nav({ to: "/takip", search: { id: result.data } });
   };
 
-  const Err = ({ k }: { k: string }) => (err[k] ? <p role="alert" className="text-destructive font-semibold mt-1">{err[k]}</p> : null);
+  const Err = ({ k }: { k: string }) => (err[k] ? <p id={`${k}-error`} role="alert" className="text-destructive font-semibold mt-1">{err[k]}</p> : null);
 
   return (
     <>
@@ -95,12 +108,13 @@ function Talep() {
         <RoleGate need="yolcu"><form onSubmit={submit} noValidate className="card p-6 md:p-8 grid gap-6" aria-label="Ulaşım talep formu">
           <label className="grid gap-1">Yardım türü<select className="field" value={helpType} onChange={e=>setHelpType(e.target.value)}>{Object.entries(HELP_TYPES).map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></label>
           <label className="grid gap-1">İl<input className="field" value={city} onChange={e=>setCity(e.target.value)} required maxLength={80}/></label>
+          <p id="voice-address-help" className="text-sm text-muted-foreground">Sesle yazmak için Alt+M’ye basıp “Alınacak adres…” veya “Bırakılacak adres…” deyin. Yazılan adresi göndermeden önce kontrol edin.</p>
           <div className="grid md:grid-cols-[2fr_1fr] gap-4">
-            <div><label htmlFor="from" className="font-bold text-lg">Nereden alınacak?</label><input id="from" className="field mt-1" value={f.from} onChange={up("from")} placeholder="Örn: Örnek Sokak No:1" aria-invalid={!!err["from"]} /><Err k="from" /></div>
+            <div><label htmlFor="from" className="font-bold text-lg">Nereden alınacak?</label><input id="from" className="field mt-1" value={f.from} onChange={up("from")} placeholder="Örn: Örnek Sokak No:1" aria-invalid={!!err["from"]} aria-describedby={`voice-address-help${err["from"] ? " from-error" : ""}`} /><Err k="from" /></div>
             <div><label htmlFor="fd" className="font-bold text-lg">İlçe</label><select id="fd" className="field mt-1" value={f.fromDistrict} onChange={up("fromDistrict")}>{DISTRICTS.map((d) => <option key={d}>{d}</option>)}</select></div>
           </div>
           <div className="grid md:grid-cols-[2fr_1fr] gap-4">
-            <div><label htmlFor="to" className="font-bold text-lg">Nereye bırakılacak?</label><input id="to" className="field mt-1" value={f.to} onChange={up("to")} placeholder="Örn: Örnek Hastanesi" aria-invalid={!!err["to"]} /><Err k="to" /></div>
+            <div><label htmlFor="to" className="font-bold text-lg">Nereye bırakılacak?</label><input id="to" className="field mt-1" value={f.to} onChange={up("to")} placeholder="Örn: Örnek Hastanesi" aria-invalid={!!err["to"]} aria-describedby={`voice-address-help${err["to"] ? " to-error" : ""}`} /><Err k="to" /></div>
             <div><label htmlFor="td" className="font-bold text-lg">İlçe</label><select id="td" className="field mt-1" value={f.toDistrict} onChange={up("toDistrict")}>{DISTRICTS.map((d) => <option key={d}>{d}</option>)}</select></div>
           </div>
           <p className="text-muted-foreground -mt-3">🔒 Açık adresiniz herkese gösterilmez; yalnızca karşılıklı onaydan sonra eşleşen gönüllüyle paylaşılır.</p>

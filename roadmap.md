@@ -4,6 +4,9 @@
 - [x] Otomatik Türkçe rehber, durdurma ve ekran okuyucuyla çakışmayı önleyen sessiz kullanım.
 - [x] Yalnızca izinli cihaz içi sesli komutlar; hassas işlemleri sesle çalıştırma.
 - [x] Komut kuralları, mikrofon koruması ve mobil/masaüstü tarayıcı davranışını kontrol et; ses motoru taklidiyle test edildi, gerçek cihaz sesi ve ekran okuyucular ayrıca doğrulanmalı.
+- [x] “Alınacak adres” ve “Bırakılacak adres” komutlarıyla izinli, cihaz içi adres yazma; talep gönderimi kullanıcı onayında kalır.
+- [x] Adres alanlarının ekran okuyucu etiketlerini, hata ilişkilerini ve sesle yazma sonrası odak davranışını iyileştir.
+- [ ] VoiceOver ve TalkBack ile gerçek cihaz kontrolü; kullanıcının telefonunda yapılmalı.
 
 - [x] Apply the uploaded Duna warm visual system to all existing screens without changing operations or permissions.
 - [x] Verify redesigned pages, existing form flow and mobile navigation on desktop and mobile.

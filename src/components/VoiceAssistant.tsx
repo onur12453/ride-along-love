@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { pageGuidance, voiceCommand, VOICE_HELP } from "@/lib/voice-commands";
+import { pageGuidance, voiceCommand, VOICE_ADDRESS_EVENT, VOICE_HELP } from "@/lib/voice-commands";
 
 interface LocalRecognition {
   processLocally: boolean;
@@ -106,6 +106,14 @@ export function VoiceAssistant() {
         else if (command.kind === "stop") { stop(); setEnabled(false); setMessage("Sesli rehber kapalı."); }
         else if (command.kind === "help") speak(VOICE_HELP);
         else if (command.kind === "read") speak(pageGuidance(pathname));
+        else if (command.kind === "addressInvalid") speak("Adres en az 3, en fazla 150 karakter olmalı. Adresi yeniden söyleyin.");
+        else if (command.kind === "address") {
+          if (pathname !== "/talep") speak("Adres yazmak için önce yardım al sayfasını açın.");
+          else {
+            window.dispatchEvent(new CustomEvent(VOICE_ADDRESS_EVENT, { detail: { field: command.field, value: command.value } }));
+            speak(command.field === "from" ? "Alınacak adres alanı yazıldı. Adresi kontrol edip düzeltebilirsiniz." : "Bırakılacak adres alanı yazıldı. Adresi kontrol edip düzeltebilirsiniz.");
+          }
+        }
         else speak("Komut anlaşılamadı. Ana sayfa, yardım al veya yardım diyebilirsiniz.");
       };
       instance.onerror = () => { recognition.current = null; setListening(false); setMessage("Sesli komut alınamadı. Mikrofon iznini ve cihaz içi Türkçe desteğini kontrol edin."); };
